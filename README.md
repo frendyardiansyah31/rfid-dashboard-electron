@@ -1,52 +1,52 @@
 # RFID Dashboard — Electron
 
-Aplikasi desktop untuk monitoring item berbasis RFID di lingkungan UIII (Universitas Islam Internasional Indonesia). Menampilkan log scan RFID secara real-time dalam tabel interaktif, lengkap dengan status izin dan cover buku dari SLiMS.
+A desktop application for monitoring RFID-tagged items at UIII (Universitas Islam Internasional Indonesia). Displays RFID scan logs in real-time via an interactive table, including permit status and book cover thumbnails from SLiMS.
 
 ---
 
-## Problem yang Diselesaikan
+## Problem Solved
 
-Operator perpustakaan dan aset membutuhkan tampilan terpusat untuk memantau item yang di-scan reader RFID — buku, peralatan, dan aset lainnya. Tanpa dashboard ini, data scan hanya tersimpan di server tanpa visualisasi yang mudah dibaca.
+Library and asset operators need a centralized view to monitor items scanned by RFID readers — books, equipment, and other assets. Without this dashboard, scan data sits on the server with no readable visualization.
 
-Versi Electron dipilih karena:
-- Akses langsung ke jaringan internal tanpa batasan CORS browser
-- Logging ke file lokal via `electron-log` (bukan hanya console)
-- Bisa didistribusikan sebagai `.exe` ke komputer operator tanpa perlu browser
+Electron was chosen because:
+- Direct access to the internal network without browser CORS restrictions
+- Local file logging via `electron-log` (not just the console)
+- Can be distributed as a `.exe` to operator machines without requiring a browser
 
 ---
 
-## Fitur Utama
+## Key Features
 
-- **Tabel item RFID** — tanggal scan, item code, RFID tag hex, cover buku, judul, dan status
-- **Sort kolom** — klik header untuk ascending/descending; default sort by tanggal terbaru
-- **Search global** — filter real-time berdasarkan item code, RFID, atau judul
-- **Filter status** — tampilkan semua / Permitted / Not Permitted
-- **Pagination** — pilihan 10 / 25 / 50 baris per halaman
-- **Auto-polling** — refresh otomatis tiap 30 detik (konfigurasi via `VITE_POLL_INTERVAL_MS`)
-- **Offline detection** — banner peringatan muncul saat koneksi terputus; data terakhir tetap tampil
-- **Manual refresh** — tombol refresh dengan animasi loading
-- **Logging ke file** — semua `console.*` dan error tak ter-catch ditulis ke log file via `electron-log`
+- **RFID item table** — scan date, item code, RFID tag hex, book cover, title, and status
+- **Column sorting** — click any header to sort ascending/descending; default sort by latest date
+- **Global search** — real-time filter by item code, RFID tag, or title
+- **Status filter** — show all / Permitted / Not Permitted
+- **Pagination** — configurable rows per page: 10 / 25 / 50
+- **Auto-polling** — automatic refresh every 30 seconds (configurable via `VITE_POLL_INTERVAL_MS`)
+- **Offline detection** — warning banner shown when connection drops; last fetched data remains visible
+- **Manual refresh** — refresh button with loading spinner animation
+- **File logging** — all `console.*` calls and uncaught errors are written to a log file via `electron-log`
 
 ---
 
 ## Tech Stack
 
-| Teknologi | Versi | Alasan |
+| Technology | Version | Reason |
 |---|---|---|
-| **Electron** | ^36 | Desktop native — akses jaringan internal tanpa CORS, logging ke file lokal |
-| **React** | ^19 | UI library; Concurrent Mode untuk responsivitas tabel besar |
-| **TypeScript** | ~5.8 | Type safety pada shape API dan props komponen |
-| **Vite** | ^7 | Dev server cepat; proxy `/rfid/*` → `localhost:3000` menghindari CORS di dev |
-| **Tailwind CSS** | ^4 | Utility-first; v4 plugin Vite tanpa PostCSS config tambahan |
-| **TanStack Table** | ^8 | Headless table — sorting, filter, pagination tanpa opinionated styling |
-| **date-fns** | ^4 | Format tanggal ISO-8601 dengan timezone ke tampilan lokal |
-| **lucide-react** | ^1.11 | Icon set konsisten, tree-shakeable |
-| **electron-log** | ^5 | Logging ke file dari main process; renderer kirim log via IPC/contextBridge |
-| **electron-builder** | ^25 | Packaging ke `.exe` / dir untuk distribusi Windows |
+| **Electron** | ^36 | Native desktop — internal network access without CORS, local file logging |
+| **React** | ^19 | UI library; Concurrent Mode for responsive rendering on large tables |
+| **TypeScript** | ~5.8 | Type safety for API response shapes and component props |
+| **Vite** | ^7 | Fast dev server; proxies `/rfid/*` → `localhost:3000` to avoid CORS in dev |
+| **Tailwind CSS** | ^4 | Utility-first styling; v4 Vite plugin requires no extra PostCSS config |
+| **TanStack Table** | ^8 | Headless table — sorting, filtering, and pagination without opinionated styling |
+| **date-fns** | ^4 | Formats ISO-8601 timestamps with timezone to local display format |
+| **lucide-react** | ^1.11 | Consistent, tree-shakeable icon set |
+| **electron-log** | ^5 | File logging from main process; renderer sends logs via IPC/contextBridge |
+| **electron-builder** | ^25 | Packages the app into a `.exe` / directory for Windows distribution |
 
 ---
 
-## Prasyarat
+## Prerequisites
 
 - Node.js >= 18
 - npm >= 9
@@ -62,62 +62,62 @@ npm install
 
 ---
 
-## Menjalankan (Development)
+## Running (Development)
 
 ```bash
 npm run dev
 ```
 
-Perintah ini menjalankan Vite dev server (`localhost:5173`) dan Electron secara bersamaan via `concurrently`. Vite proxy meneruskan request `/rfid/*` ke `http://localhost:3000` (RFID server lokal).
+This starts the Vite dev server (`localhost:5173`) and Electron simultaneously via `concurrently`. The Vite proxy forwards `/rfid/*` requests to `http://localhost:3000` (local RFID server).
 
 ---
 
 ## Build & Packaging
 
 ```bash
-# Build frontend saja (output ke dist/)
+# Build frontend only (output to dist/)
 npm run build
 
-# Build + package Electron installer (output ke release/)
+# Build + package Electron installer (output to release/)
 npm run electron:build
 ```
 
-Hasil packaging ada di folder `release/win-unpacked/`.
+Packaged output is in the `release/win-unpacked/` folder.
 
 ---
 
-## Konfigurasi Environment
+## Environment Configuration
 
-Buat file `.env` di root project untuk override default:
+Create a `.env` file at the project root to override defaults:
 
 ```env
-# URL API server RFID (default: kosong = pakai Vite proxy /rfid/*)
+# RFID API server URL (default: empty = use Vite proxy /rfid/*)
 VITE_API_URL=https://your-rfid-server.com
 
-# Interval polling otomatis dalam milidetik (default: 30000)
+# Auto-polling interval in milliseconds (default: 30000)
 VITE_POLL_INTERVAL_MS=30000
 ```
 
-Di production (Electron packaged), `VITE_API_URL` harus diisi karena Vite proxy tidak aktif.
+In production (packaged Electron), `VITE_API_URL` must be set — the Vite proxy is not active outside of dev.
 
 ---
 
-## Struktur Project
+## Project Structure
 
 ```
 electron/
-  main.cjs      # Main process: BrowserWindow, IPC handler untuk logging
-  preload.cjs   # contextBridge expose window.electronAPI.log
+  main.cjs      # Main process: BrowserWindow, IPC handler for logging
+  preload.cjs   # contextBridge exposes window.electronAPI.log
 src/
   components/
     dashboard/  # ItemDashboard, DataTable, StatusBadge, TableSkeleton
-    rfid/       # BookScanCard (thumbnail cover buku dari SLiMS)
+    rfid/       # BookScanCard (book cover thumbnails from SLiMS)
   hooks/
     useItems.ts        # Fetch, polling, online/offline detection
     useRFIDStream.ts   # SSE live log
     useRFIDRealtime.ts # WebSocket realtime
   lib/
-    api.ts             # fetchItems(), type DashboardItem
-    logger.ts          # Wrapper electron-log via IPC
-    fetchWithDebug.ts  # fetch dengan logging request/response
+    api.ts             # fetchItems(), DashboardItem type
+    logger.ts          # electron-log wrapper via IPC
+    fetchWithDebug.ts  # fetch with request/response logging
 ```
